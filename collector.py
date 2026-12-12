@@ -53,3 +53,20 @@ out.mkdir(parents=True, exist_ok=True)
 (out / "intelligence.json").write_text(json.dumps({"sources": sources, "updated": server.utcnow(),
     "warning": "Periodic source observations, not verified local threat assessments."}, ensure_ascii=False), encoding="utf-8")
 print([(s["name"], s["status"], len(s["items"])) for s in sources])
+
+# Public-domain OurAirports reference dataset; not a flight schedule.
+import csv
+import io
+try:
+    raw = server.download("https://ourairports.com/data/airports.csv")
+    rows = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    airports = []
+    for a in rows:
+        if a["scheduled_service"] != "yes" or a["type"] not in ("large_airport", "medium_airport", "small_airport"):
+            continue
+        airports.append({"name": a["name"], "iata": a["iata_code"], "icao": a["ident"],
+                         "lat": float(a["latitude_deg"]), "lon": float(a["longitude_deg"]), "country": a["iso_country"]})
+    (out / "airports.json").write_text(json.dumps(airports, ensure_ascii=False), encoding="utf-8")
+    print("Airport reference records:", len(airports))
+except Exception as exc:
+    print("Airport reference unavailable:", str(exc))
