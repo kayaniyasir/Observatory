@@ -3,6 +3,33 @@ import json
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import server
+from datetime import datetime, timezone
+
+def extra(name, url, parser):
+    try:
+        data = json.loads(server.download(url))
+        items = parser(data)
+        return {"name": name, "status": "Connected", "items": items, "updated": server.utcnow(), "error": ""}
+    except Exception as exc:
+        return {"name": name, "status": "Unavailable", "items": [], "updated": None, "error": str(exc)[:160]}
+
+def nws(data):
+    rows = []
+    for f in data["features"]:
+        p = f["properties"]
+        if p.get("status") != "Actual" or p.get("messageType") == "Cancel":
+            continue
+        row = server.record("NWS Weather Alerts", p.get("headline") or p.get("event"), "https://www.weather.gov/", p.get("sent"), "Weather warning", detail=p.get("areaDesc"))
+        row.update(official_severity=p.get("severity"), expires=p.get("expires"), geometry=f.get("geometry"), evidence_type="official warning")
+        rows.append(row)
+    return rows
+
+def storms(data):
+    return [server.record("NOAA Tropical Cyclones", x.get("name"), "https://www.nhc.noaa.gov/", x.get("lastUpdate"), "Natural hazard", detail="Official cyclone listing; consult advisory for impact area") for x in data["activeStorms"]]
+
+def vulnerabilities(data):
+    return [server.record("NVD CVE sample", x["cve"]["id"], "https://nvd.nist.gov/vuln/detail/"+x["cve"]["id"], x["cve"].get("published"), "Cyber", detail="Published vulnerability; exposure not established") for x in data["vulnerabilities"][:50]]
+
 
 # Avoid republishing publisher headlines until reuse permissions are reviewed.
 allowed = {"USGS Earthquakes", "NASA EONET", "FDA Recalls", "CISA KEV", "NOAA Space Weather"}
@@ -16,6 +43,11 @@ for name, config in server.SOURCES.items():
     else:
         sources.append({"name": name, "status": "Link only", "items": [], "updated": None,
                         "error": "Public redistribution review pending"})
+sources.extend([
+    extra("NWS Weather Alerts", "https://api.weather.gov/alerts/active", nws),
+    extra("NOAA Tropical Cyclones", "https://www.nhc.noaa.gov/CurrentStorms.json", storms),
+    extra("NVD Recent CVEs", "https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=50", vulnerabilities),
+])
 out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 (out / "intelligence.json").write_text(json.dumps({"sources": sources, "updated": server.utcnow(),
