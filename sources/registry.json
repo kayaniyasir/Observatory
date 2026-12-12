@@ -1,0 +1,429 @@
+{
+  "notice": "Candidate registry; configured does not guarantee successful connectivity or licensing. Source descriptions must not be interpreted as threat validation.",
+  "updated": "2026-12-12",
+  "schema": [
+    "name",
+    "url",
+    "category",
+    "coverage",
+    "interface",
+    "integration_status",
+    "notes"
+  ],
+  "sources": [
+    {
+      "name": "USGS Earthquakes",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+      "category": "Earthquake",
+      "coverage": "global",
+      "interface": "GeoJSON",
+      "integration_status": "configured",
+      "notes": "public event coordinates; check attribution"
+    },
+    {
+      "name": "NASA EONET",
+      "url": "https://eonet.gsfc.nasa.gov/api/v3/events",
+      "category": "Natural hazard",
+      "coverage": "global",
+      "interface": "JSON",
+      "integration_status": "configured",
+      "notes": "environmental and disaster reports"
+    },
+    {
+      "name": "GDACS",
+      "url": "https://www.gdacs.org/xml/rss.xml",
+      "category": "Disaster",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "official disaster risk information; do not infer local impacts"
+    },
+    {
+      "name": "BBC World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "category": "News",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "publisher terms apply"
+    },
+    {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "category": "News",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "publisher terms apply"
+    },
+    {
+      "name": "Dawn",
+      "url": "https://www.dawn.com/feeds/home",
+      "category": "News",
+      "coverage": "Pakistan",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "publisher terms apply"
+    },
+    {
+      "name": "DW",
+      "url": "https://rss.dw.com/rdf/rss-en-all",
+      "category": "News",
+      "coverage": "Europe",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "publisher terms apply"
+    },
+    {
+      "name": "UN News",
+      "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+      "category": "Diplomacy",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "configured",
+      "notes": "publisher terms apply"
+    },
+    {
+      "name": "WHO Outbreak News",
+      "url": "https://www.who.int/api/news/diseaseoutbreaknews",
+      "category": "Biological / health",
+      "coverage": "global",
+      "interface": "JSON",
+      "integration_status": "configured",
+      "notes": "endpoint and reuse terms require verification"
+    },
+    {
+      "name": "FDA Recalls",
+      "url": "https://api.fda.gov/drug/enforcement.json",
+      "category": "Medical",
+      "coverage": "United States",
+      "interface": "JSON",
+      "integration_status": "configured",
+      "notes": "US medical product recall scope"
+    },
+    {
+      "name": "CISA KEV",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "category": "Cyber",
+      "coverage": "global",
+      "interface": "JSON",
+      "integration_status": "configured",
+      "notes": "a vulnerability is not a local cyberattack"
+    },
+    {
+      "name": "NOAA Space Weather",
+      "url": "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json",
+      "category": "Space weather",
+      "coverage": "global",
+      "interface": "JSON",
+      "integration_status": "configured",
+      "notes": "observation, not a site-specific warning"
+    },
+    {
+      "name": "arXiv AI",
+      "url": "https://export.arxiv.org/api/query",
+      "category": "Academic",
+      "coverage": "global",
+      "interface": "Atom",
+      "integration_status": "configured",
+      "notes": "scientific notices, not safety alerts"
+    },
+    {
+      "name": "Open-Meteo Weather",
+      "url": "https://open-meteo.com/",
+      "category": "Weather",
+      "coverage": "global",
+      "interface": "JSON",
+      "integration_status": "configured-weather",
+      "notes": "free service use terms apply"
+    },
+    {
+      "name": "ECDC",
+      "url": "https://www.ecdc.europa.eu/",
+      "category": "Biological / health",
+      "coverage": "Europe",
+      "interface": "web/RSS",
+      "integration_status": "candidate",
+      "notes": "identify supported feed"
+    },
+    {
+      "name": "CDC",
+      "url": "https://www.cdc.gov/",
+      "category": "Biological / health",
+      "coverage": "United States",
+      "interface": "web/RSS",
+      "integration_status": "candidate",
+      "notes": "identify supported feed"
+    },
+    {
+      "name": "ProMED",
+      "url": "https://promedmail.org/",
+      "category": "Biological / health",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "access and reuse terms"
+    },
+    {
+      "name": "WOAH WAHIS",
+      "url": "https://wahis.woah.org/",
+      "category": "Zoonotic",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "animal disease advisories"
+    },
+    {
+      "name": "Saudi Public Health Authority",
+      "url": "https://www.weqaya.sa/",
+      "category": "Biological / health",
+      "coverage": "Saudi Arabia",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official health notices"
+    },
+    {
+      "name": "Pakistan NIH",
+      "url": "https://www.nih.org.pk/",
+      "category": "Biological / health",
+      "coverage": "Pakistan",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official health notices"
+    },
+    {
+      "name": "Saudi Press Agency",
+      "url": "https://www.spa.gov.sa/",
+      "category": "News",
+      "coverage": "Saudi Arabia",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "confirm machine-readable endpoint"
+    },
+    {
+      "name": "Pakistan Ministry of Foreign Affairs",
+      "url": "https://mofa.gov.pk/",
+      "category": "Diplomacy",
+      "coverage": "Pakistan",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official public releases"
+    },
+    {
+      "name": "Saudi Ministry of Foreign Affairs",
+      "url": "https://www.mofa.gov.sa/",
+      "category": "Diplomacy",
+      "coverage": "Saudi Arabia",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official public releases"
+    },
+    {
+      "name": "OIC",
+      "url": "https://www.oic-oci.org/",
+      "category": "Islamic organizations",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official announcements"
+    },
+    {
+      "name": "Islamic Development Bank",
+      "url": "https://www.isdb.org/",
+      "category": "Islamic organizations",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "institutional updates"
+    },
+    {
+      "name": "Muslim World League",
+      "url": "https://themwl.org/",
+      "category": "Islamic organizations",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "public announcements"
+    },
+    {
+      "name": "ICESCO",
+      "url": "https://icesco.org/",
+      "category": "Islamic organizations",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "education, culture, science"
+    },
+    {
+      "name": "KSrelief",
+      "url": "https://www.ksrelief.org/",
+      "category": "Humanitarian",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "public relief announcements"
+    },
+    {
+      "name": "OpenSanctions",
+      "url": "https://www.opensanctions.org/",
+      "category": "Sanctions",
+      "coverage": "global",
+      "interface": "bulk dataset",
+      "integration_status": "candidate",
+      "notes": "licence requirements particularly commercial"
+    },
+    {
+      "name": "OFAC",
+      "url": "https://sanctionslist.ofac.treas.gov/",
+      "category": "Sanctions",
+      "coverage": "global",
+      "interface": "CSV/XML",
+      "integration_status": "candidate",
+      "notes": "official US sanctions"
+    },
+    {
+      "name": "UK FCDO Travel Advice",
+      "url": "https://www.gov.uk/foreign-travel-advice",
+      "category": "Travel",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official notices"
+    },
+    {
+      "name": "OpenSky Network",
+      "url": "https://opensky-network.org/",
+      "category": "Aviation",
+      "coverage": "global",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "anonymous API limits and noncommercial terms"
+    },
+    {
+      "name": "OurAirports",
+      "url": "https://ourairports.com/data/",
+      "category": "Aviation",
+      "coverage": "global",
+      "interface": "CSV",
+      "integration_status": "candidate",
+      "notes": "reference dataset only"
+    },
+    {
+      "name": "NOAA Tsunami",
+      "url": "https://www.tsunami.gov/",
+      "category": "Natural hazard",
+      "coverage": "global",
+      "interface": "XML",
+      "integration_status": "candidate",
+      "notes": "official warning coverage varies"
+    },
+    {
+      "name": "Aviation Weather Center",
+      "url": "https://aviationweather.gov/data/api/",
+      "category": "Aviation",
+      "coverage": "global",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "weather product"
+    },
+    {
+      "name": "Meteoalarm",
+      "url": "https://www.meteoalarm.org/",
+      "category": "Weather",
+      "coverage": "Europe",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "official regional warnings"
+    },
+    {
+      "name": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/",
+      "category": "Economics",
+      "coverage": "Europe",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "statistical data"
+    },
+    {
+      "name": "World Bank Data",
+      "url": "https://data.worldbank.org/",
+      "category": "Economics",
+      "coverage": "global",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "slow-moving indicators"
+    },
+    {
+      "name": "Crossref",
+      "url": "https://api.crossref.org/",
+      "category": "Academic",
+      "coverage": "global",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "research metadata"
+    },
+    {
+      "name": "Nature",
+      "url": "https://www.nature.com/nature.rss",
+      "category": "Academic",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "candidate",
+      "notes": "publisher rights apply"
+    },
+    {
+      "name": "Google News",
+      "url": "https://news.google.com/rss",
+      "category": "News",
+      "coverage": "global",
+      "interface": "RSS",
+      "integration_status": "candidate",
+      "notes": "automated-access restrictions vary"
+    },
+    {
+      "name": "NVD",
+      "url": "https://nvd.nist.gov/developers",
+      "category": "Cyber",
+      "coverage": "global",
+      "interface": "API",
+      "integration_status": "candidate",
+      "notes": "rate limits apply"
+    },
+    {
+      "name": "ENISA",
+      "url": "https://www.enisa.europa.eu/",
+      "category": "Cyber",
+      "coverage": "Europe",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "institutional advisories"
+    },
+    {
+      "name": "ICRC",
+      "url": "https://www.icrc.org/",
+      "category": "Humanitarian",
+      "coverage": "global",
+      "interface": "web",
+      "integration_status": "candidate",
+      "notes": "humanitarian updates"
+    },
+    {
+      "name": "ReliefWeb",
+      "url": "https://reliefweb.int/",
+      "category": "Humanitarian",
+      "coverage": "global",
+      "interface": "web/API",
+      "integration_status": "candidate",
+      "notes": "API access may require approved app"
+    },
+    {
+      "name": "GDELT",
+      "url": "https://www.gdeltproject.org/",
+      "category": "News events",
+      "coverage": "global",
+      "interface": "API/data",
+      "integration_status": "candidate",
+      "notes": "verify supported endpoints and terms"
+    }
+  ]
+}
