@@ -1,0 +1,18 @@
+# Local generated data, credentials and runtime caches
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+data/
+cache/
+logs/
+*.log
+*.sqlite
+*.db
+.DS_Store
+.idea/
+.vscode/
