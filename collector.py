@@ -70,3 +70,31 @@ try:
     print("Airport reference records:", len(airports))
 except Exception as exc:
     print("Airport reference unavailable:", str(exc))
+
+# Collect media discovery metadata server-side, avoiding browser CORS.
+import urllib.parse
+import time
+groups = {
+"Conflict & security": '"armed conflict" OR "security warning" OR "military escalation"',
+"Civil unrest & borders": '"civil unrest" OR "border closure" OR "state of emergency"',
+"Aviation & transport": '"airspace closure" OR "flight cancellations" OR "airport closure"',
+"Health & biological": '"disease outbreak" OR "health emergency"',
+"Chemical & radiological": '"chemical leak" OR "radiation leak" OR "toxic spill"',
+"Weather & disasters": '"severe weather" OR "flash flooding" OR "earthquake" OR "wildfire"',
+"Cyber & internet": '"cyberattack" OR "internet shutdown" OR "network outage"',
+"Energy & essential services": '"power outage" OR "water shortage" OR "fuel shortage"',
+"Economic & diplomatic": '"economic sanctions" OR "diplomatic crisis" OR "trade disruption"',
+"Industrial & humanitarian": '"industrial explosion" OR "humanitarian crisis" OR "mass evacuation"'
+}
+media = []
+for category, query in groups.items():
+    try:
+        params = urllib.parse.urlencode({"query":"("+query+")","mode":"ArtList","format":"json","maxrecords":25,"timespan":"24h","sort":"DateDesc"})
+        data = json.loads(server.download("https://api.gdeltproject.org/api/v2/doc/doc?"+params))
+        articles = [{"url":a["url"],"publisher":a.get("domain",""),"seen":a.get("seendate",""),"title":a.get("title","")} for a in data.get("articles",[]) if a.get("url")]
+        media.append({"category":category,"status":"Connected","articles":articles})
+    except Exception as exc:
+        media.append({"category":category,"status":"Unavailable","articles":[],"error":str(exc)[:120]})
+    time.sleep(6)
+(out / "media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":media},ensure_ascii=False),encoding="utf-8")
+print("Media discovery:",[(g["category"],g["status"],len(g["articles"])) for g in media])
