@@ -98,3 +98,18 @@ for category, query in groups.items():
     time.sleep(6)
 (out / "media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":media},ensure_ascii=False),encoding="utf-8")
 print("Media discovery:",[(g["category"],g["status"],len(g["articles"])) for g in media])
+
+# Dedicated Saudi/Gulf regional discovery, separate from worldwide samples.
+regional = []
+for region, query in [
+    ("Saudi Arabia", '("Saudi Arabia" OR Riyadh OR Jeddah OR Dammam)'),
+    ("Gulf region", '("Persian Gulf" OR "Arabian Gulf" OR "Gulf states")')
+]:
+    try:
+        params = urllib.parse.urlencode({"query":query+" (warning OR disruption OR threat OR outage OR closure OR emergency OR attack OR flooding)","mode":"ArtList","format":"json","maxrecords":75,"timespan":"72h","sort":"DateDesc"})
+        data = json.loads(server.download("https://api.gdeltproject.org/api/v2/doc/doc?"+params))
+        regional.append({"category":region,"status":"Connected","articles":[{"url":a["url"],"publisher":a.get("domain",""),"seen":a.get("seendate",""),"title":a.get("title","")} for a in data.get("articles",[]) if a.get("url")]})
+    except Exception as exc:
+        regional.append({"category":region,"status":"Unavailable","articles":[],"error":str(exc)[:120]})
+    time.sleep(6)
+(out / "regional-media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":regional},ensure_ascii=False),encoding="utf-8")
