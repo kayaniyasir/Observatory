@@ -113,3 +113,17 @@ for region, query in [
         regional.append({"category":region,"status":"Unavailable","articles":[],"error":str(exc)[:120]})
     time.sleep(6)
 (out / "regional-media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":regional},ensure_ascii=False),encoding="utf-8")
+
+# Additional keyless public reference feeds; observations do not establish local risk.
+def awc_metar(data):
+    return [server.record("Aviation Weather Center", str(x.get("icaoId",""))+" METAR", "https://aviationweather.gov/", x.get("reportTime"), "Aviation", detail=str(x.get("rawOb",""))[:300]) for x in data if x.get("icaoId")]
+def osv_epss(data):
+    return [server.record("FIRST EPSS", x.get("cve"), "https://www.first.org/epss/", x.get("date"), "Cyber", detail="Global exploitation probability estimate: "+str(x.get("epss"))+"; local exposure unknown") for x in data.get("data",[])]
+with ThreadPoolExecutor(max_workers=2) as pool:
+    additional=list(pool.map(lambda args: extra(*args), [
+        ("Aviation Weather Center", "https://aviationweather.gov/api/data/metar?ids=OERK,OEJN,OEDF,OMDB,OTHH,OPIS&format=json", awc_metar),
+        ("FIRST EPSS", "https://api.first.org/data/v1/epss?limit=30&order=!epss", osv_epss)
+    ]))
+sources.extend(additional)
+(out / "intelligence.json").write_text(json.dumps({"sources":sources,"updated":server.utcnow(),"warning":"Periodic source observations, not verified local threat assessments."},ensure_ascii=False),encoding="utf-8")
+print("Additional feeds:",[(s["name"],s["status"],len(s["items"])) for s in additional])
