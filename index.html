@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OBSERVATORY — Global Intelligence</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
@@ -9,8 +9,37 @@
 .domain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.domain-card{text-align:left;min-height:85px;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}.domain-card strong{display:block;font-size:19px;margin:4px 0}.domain-card small{display:block;font-size:10px}.domain-card .domain-name{font-size:12px;font-weight:600}@media(max-width:850px){.domain-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}/* Command centre visual system */
 :root{--bg:#08111e;--panel:#101e2e;--panel2:#14263a;--line:#2a3c50;--muted:#a2b5c9}
 .layout{grid-template-columns:190px minmax(0,1fr) 300px}.content{padding:16px}.panel{padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #0002}.section-head h3,h3{font-size:14px;letter-spacing:.15px}.map-shell{height:clamp(320px,48vh,540px)}.tile{border-top:3px solid #64748b}.tile .value{font-size:clamp(17px,2vw,25px);overflow-wrap:anywhere}.tile small{display:block}.tile[data-tone]{border-top-color:var(--tone)}.tile[data-tone] .value{color:var(--tone)}[data-tone="unknown"]{--tone:#94a3b8}[data-tone="review"]{--tone:#f59e0b}[data-tone="minor"]{--tone:#eab308}[data-tone="moderate"]{--tone:#f59e0b}[data-tone="severe"]{--tone:#f87171}[data-tone="extreme"]{--tone:#c084fc}[data-tone="normal"]{--tone:#4ade80}.traffic-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone,#94a3b8);margin-right:7px;flex-shrink:0}.traffic-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:9px}.threat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none!important;overflow:visible!important}.threat-grid details{border:1px solid var(--line);border-left:3px solid var(--tone,#94a3b8);border-radius:8px;background:var(--panel2);padding:10px;min-width:0}.threat-grid summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}.threat-grid details p{margin:8px 0;font-size:12px}.domain-card{border-left:3px solid #64748b}.domain-card strong{color:#c6d8e9}.warning{background:#152333;color:#b6c7da;border-color:var(--line)}#threatIndex{margin:10px 0;background:#0b1726}#threatIndex .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}.right .scroll{max-height:420px}#sourceHealth{max-height:180px}.dot{background:#94a3b8}#weather{line-height:1.8}.toolbar input{max-width:100%;min-width:0!important}@media(max-width:1100px){.layout{grid-template-columns:155px minmax(0,1fr)}}@media(max-width:700px){.layout{display:block}.threat-grid{grid-template-columns:1fr}.map-shell{height:330px}.right{display:block}.right>.panel{margin-bottom:12px}}
+/* Light-first, accessible command centre */
+html[data-theme="light"]{color-scheme:light;--bg:#f2f4f7;--panel:#fff;--panel2:#f6f8fb;--line:#dce2e9;--muted:#526477;--fg:#182536;--blue:#0066cc;--green:#167b45;--amber:#a45b00;--red:#c62838}
+html[data-theme="light"] header,html[data-theme="light"] .right{background:#fff}
+html[data-theme="light"] nav{background:#f8f9fb}
+html[data-theme="light"] nav .group{color:#64748b}
+html[data-theme="light"] button:hover,html[data-theme="light"] .active{background:#e5efff!important;border-color:#a8c9f4!important;color:#0755aa}
+html[data-theme="light"] a{color:#075db8}
+html[data-theme="light"] .feed a{color:var(--fg)}
+html[data-theme="light"] .warning{background:#edf3fa;color:#40556e}
+html[data-theme="light"] .banner{background:#edf5ff;border-color:#c4d9f4;color:#26496e}
+html[data-theme="light"] #threatIndex{background:#f7f9fc}
+html[data-theme="light"] .domain-card strong{color:#243e58}
+html[data-theme="light"] .empty{border-color:#cbd5e1}
+html[data-theme="light"] .status{background:#edf1f6}
+html[data-theme="light"] .level{color:#925400}
+html[data-theme="light"] .map-shell{background:#e5edf2}
+html[data-theme="light"] #mapFallback{background:#e9eff5}
+html[data-theme="light"] .map-note{background:#ffffffed;color:#34465a}
+html[data-theme="light"] .maplibregl-popup-content{background:#fff;color:#182536}
+html[data-theme="light"] .maplibregl-popup-tip{border-top-color:#fff}
+html[data-theme="light"] [data-tone="unknown"]{--tone:#64748b}
+html[data-theme="light"] [data-tone="review"],html[data-theme="light"] [data-tone="moderate"]{--tone:#a85c00}
+html[data-theme="light"] [data-tone="minor"]{--tone:#947000}
+html[data-theme="light"] [data-tone="severe"]{--tone:#c62838}
+html[data-theme="light"] [data-tone="extreme"]{--tone:#7937ba}
+html[data-theme="light"] [data-tone="normal"]{--tone:#167b45}
+html[data-theme="light"] .traffic-dot{background:var(--tone,#64748b)}
+html[data-theme="light"] .panel{box-shadow:0 2px 8px #20304008}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:14px}h1{letter-spacing:1.6px}h2{font-size:21px}.panel,.tile{border-radius:12px}button,input,select{border-radius:8px}#themeToggle{white-space:nowrap}
 </style></head><body>
-<header><span class="logo">◈</span><div class="brand"><h1>OBSERVATORY</h1><small>GLOBAL INTELLIGENCE & DECISION SUPPORT</small></div><span class="top-pill"><span class="dot"></span> CLOUD PROTOTYPE</span><label>Workspace <select id="profile"><option>General public</option><option>Security professional</option><option>Ambassador / diplomat</option><option>Government official</option><option>Healthcare professional</option><option>University leadership</option><option>Business executive</option><option>Humanitarian organization</option><option>Researcher</option><option>Traveller</option></select></label></header>
+<header><span class="logo">◈</span><div class="brand"><h1>OBSERVATORY</h1><small>GLOBAL INTELLIGENCE & DECISION SUPPORT</small></div><span class="top-pill"><span class="dot"></span> CLOUD PROTOTYPE · V1.2</span><button id="themeToggle" aria-pressed="false">☾ Dark mode</button><label>Workspace <select id="profile"><option>General public</option><option>Security professional</option><option>Ambassador / diplomat</option><option>Government official</option><option>Healthcare professional</option><option>University leadership</option><option>Business executive</option><option>Humanitarian organization</option><option>Researcher</option><option>Traveller</option></select></label></header>
 <div class="warning">Experimental public-source aggregator. Reports are not independently verified alerts; official polygon-matched weather warnings may show issuer severity; overall geographic risk and individual exposure remain unassessed.</div>
 <div class="layout"><nav id="nav"><div class="group">INTELLIGENCE</div>
 <button data-page="overview" class="active">◉ &nbsp; Global overview</button><button data-page="location">◎ &nbsp; Location intelligence</button><button data-page="wire">≋ &nbsp; Live news wire</button><button data-page="health">✚ &nbsp; Biohazard & medical</button><button data-page="cyber">▣ &nbsp; Cybersecurity</button><button data-page="academic">▤ &nbsp; Academic</button><button data-page="diplomatic">◇ &nbsp; Diplomacy & OIC</button><div class="group">DECISION SUPPORT</div><button data-page="journey">✈ &nbsp; Journey planner</button><button data-page="mitigation">♧ &nbsp; Risk mitigation</button><button data-page="sources">▦ &nbsp; Source registry</button><button id="infraNav">✈ &nbsp; Aviation & internet</button><button id="resourcesToggle">▦ &nbsp; Resource centre</button><button data-page="reports">▧ &nbsp; Reports</button></nav>
@@ -23,7 +52,7 @@
 <div class="split"><section class="panel"><h3>Selected location — evidence</h3><div id="scopeSummary" class="banner">Worldwide monitoring scope</div><div id="eventFeed" class="scroll"><div class="empty">Connecting to public sources…</div></div></section><section class="panel"><h3>Weather & preparedness</h3><div id="weather" class="muted">Select a location to see current meteorological conditions.</div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 style="margin-bottom:8px">Assessment and mitigation</h3><div id="mitigation" class="muted">Preparedness guidance will be tailored to the selected location and role. No automated claim of safety.</div></section></div>
 <section class="panel" id="detailPanel"><h3 id="detailTitle">Intelligence domains</h3><p class="muted" id="detailText">Choose a workspace to inspect its relevant public-source records.</p></section><section class="panel" id="resourceCentre" hidden><div class="section-head"><h3>Public intelligence resources</h3><input id="resourceSearch" placeholder="Search sources or categories"></div><p class="muted">Official and candidate sources. Directory listing does not imply live integration or endorsement.</p><div id="resourceRows" class="scroll"></div></section><section class="panel" id="infrastructure"><div class="section-head"><h3>Aviation predictive intelligence & connectivity</h3><button id="infraRefresh">Refresh</button></div><p id="infraScope" class="muted"></p><div class="toolbar"><label>Forecast horizon <select id="aviHorizon"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option></select></label></div><div class="tiles" id="aviMetrics"></div><div id="aviEvidence" class="banner"></div><div id="aviOutlook" class="panel"></div><div class="split"><div><h3>Nearby airports & flight schedules</h3><div id="airportRows" class="scroll"></div></div><div><h3>Internet connectivity</h3><div id="internetRows"></div></div></div></section></main>
 <aside class="right"><section class="panel"><div class="section-head"><h3>IMMINENT THREATS</h3><span class="pill amber">UNASSESSED</span></div><div id="imminent" class="empty">No validated imminent-threat determination is available. Use official emergency services for urgent warnings.</div><p class="muted" style="margin-top:10px">Observed reports, forecast risks, and official alerts must be evaluated separately.</p></section><section class="panel"><div class="section-head"><h3>LIVE INTELLIGENCE WIRE</h3><span class="pill" id="wireCount">0 reports</span></div><div class="toolbar"><select id="wireFilter"><option value="All">All domains</option><option>News</option><option>Disaster</option><option>Earthquake</option><option>Natural hazard</option><option>Weather warning</option><option>Biological / health</option><option>Medical</option><option>Cyber</option><option>Diplomatic</option><option>Academic</option></select><select id="wireScope"><option value="location">Selected location</option><option value="global" selected>Global context</option></select></div><div id="newsWire" class="scroll"><div class="empty">Waiting for live feeds…</div></div></section><section class="panel"><h3>SOURCE HEALTH</h3><div id="sourceHealth" class="scroll"><div class="empty">Checking connectors…</div></div></section></aside></div>
-<footer>OBSERVATORY v1.1 · Public research prototype · Data provenance required · Unknown is not zero risk · No private-person surveillance</footer>
+<footer>OBSERVATORY v1.2 · Public research prototype · Data provenance required · Unknown is not zero risk · No private-person surveillance</footer>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (()=>{'use strict';
@@ -93,7 +122,7 @@ function renderCommand(){
 }
 function fallback(show){$('mapFallback').style.display=show?'flex':'none';$('map').style.visibility=show?'hidden':'visible'}
 function initMap(){if(!window.maplibregl){fallback(true);return}try{
- state.map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[20,20],zoom:1.2,attributionControl:true});
+ state.map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/'+(state.dark?'dark':'positron'),center:[20,20],zoom:1.2,attributionControl:true});
  state.map.addControl(new maplibregl.NavigationControl(),'top-right');
  state.map.on('load',()=>{fallback(false);updateMarkers()});
  state.map.on('error',e=>{if(!state.map.isStyleLoaded())fallback(true);console.debug('Map failed:',e.error?.message)});
@@ -117,7 +146,7 @@ $('search').onclick=geocode;$('place').onkeydown=e=>{if(e.key==='Enter')geocode(
 $('global').onclick=()=>{++weatherRequest;state.location=null;state.page='overview';renderInfra();$('locationHint').textContent='Global scope';$('place').value='';state.map?.flyTo({center:[20,20],zoom:1.2});$('weather').textContent='Select a location to load weather';update()};
 $('mapWorld').onclick=() =>state.map?.flyTo({center:[20,20],zoom:1.2});$('mapHome').onclick=()=>state.location&&state.map?.flyTo({center:[state.location.lon,state.location.lat],zoom:7});
 $('mapTheme').onclick=()=>{state.dark=!state.dark;try{state.map?.setStyle('https://tiles.openfreemap.org/styles/'+(state.dark?'dark':'positron'))}catch{fallback(true)}};
-$('retryMap').onclick=()=>{if(state.map){state.map.resize();state.map.setStyle('https://tiles.openfreemap.org/styles/dark')}else initMap()};
+$('retryMap').onclick=()=>{if(state.map){state.map.resize();state.map.setStyle('https://tiles.openfreemap.org/styles/'+(state.dark?'dark':'positron'))}else initMap()};
 let resources=[];
 function renderResources(){const q=$('resourceSearch').value.toLowerCase();$('resourceRows').innerHTML=resources.filter(x=>[x.name,x.category,x.coverage].join(' ').toLowerCase().includes(q)).map(x=>'<article class="feed"><div class="meta">'+esc(x.category)+' · '+esc(x.coverage)+' · '+esc(x.integration_status)+'</div><a href="'+esc(safeLink(x.url))+'" target="_blank" rel="noopener noreferrer">'+esc(x.name)+'</a><div class="muted">'+esc(x.notes)+'</div></article>').join('')||'<div class="empty">No matching resources</div>'}
 $('resourcesToggle').onclick=async()=>{const panel=$('resourceCentre');panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});try{if(!resources.length){const r=await fetch('./sources/registry.json');if(!r.ok)throw Error('Registry unavailable');resources=(await r.json()).sources||[]}renderResources()}catch(e){$('resourceRows').textContent=e.message}};
@@ -171,6 +200,9 @@ $('internetRows').textContent='Country-level monitoring: '+(loc.country||'countr
 add($('internetRows'),'IODA — internet outage monitoring','https://ioda.inetintel.cc.gatech.edu/');add($('internetRows'),'Cloudflare Radar — country traffic and outages','https://radar.cloudflare.com/'+(loc?.countryCode?encodeURIComponent(loc.countryCode.toLowerCase()):''));add($('internetRows'),'RIPE Atlas — network measurements','https://atlas.ripe.net/');add($('internetRows'),'OONI Explorer — connectivity measurements','https://explorer.ooni.org/');
 const note=document.createElement('p');note.className='muted';note.textContent='Airport reference data is not a live timetable. Schedule and route links open external providers; verify with airlines. Connectivity links do not establish a local outage.';$('airportRows').append(note);}
 $('infraNav').onclick=()=>{$('infrastructure').scrollIntoView({behavior:'smooth'});renderInfra()};$('infraRefresh').onclick=loadAirports;
-loadAirports();initMap();renderCommand();fetchData();loadWeather({name:'Riyadh (default preview)',lat:24.7136,lon:46.6753});setInterval(fetchData,60000);
+loadAirports();function applyTheme(dark,updateMap=true){document.documentElement.dataset.theme=dark?'dark':'light';state.dark=dark;$('themeToggle').textContent=dark?'☀ Light mode':'☾ Dark mode';$('themeToggle').setAttribute('aria-pressed',String(dark));if(updateMap&&state.map){try{state.map.setStyle('https://tiles.openfreemap.org/styles/'+(dark?'dark':'positron'))}catch(e){console.warn(e)}}}
+let preferredDark=false;try{preferredDark=localStorage.getItem('observatory-theme')==='dark'}catch(e){}
+applyTheme(preferredDark,false);$('themeToggle').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';applyTheme(dark);try{localStorage.setItem('observatory-theme',dark?'dark':'light')}catch(e){}};
+initMap();renderCommand();fetchData();loadWeather({name:'Riyadh (default preview)',lat:24.7136,lon:46.6753});setInterval(fetchData,60000);
 })();
 </script></body></html>
