@@ -131,19 +131,19 @@ const threatGroups={
 'Economic & diplomatic':'"economic sanctions" OR "diplomatic crisis" OR "financial crisis" OR "trade disruption"',
 'Industrial & humanitarian':'"industrial explosion" OR "factory fire" OR "humanitarian crisis" OR "mass evacuation" OR "building collapse"'
 };
-let mediaSnapshot=null;
+let mediaSnapshot=null,regionalSnapshot=null;
 function renderThreats(){
  const place=$('threatPlace').value.trim()||state.location?.name||'', term=place.toLowerCase();
- const groups=mediaSnapshot?.groups||[], fresh=Date.now()-Date.parse(mediaSnapshot?.updated||'')<3600000;
+ const sa=state.location?.countryCode==='SA'||/saudi|riyadh/i.test([state.location?.country,state.location?.name,$('threatPlace').value].join(' '));const groups=[...(mediaSnapshot?.groups||[]),...(sa?(regionalSnapshot?.groups||[]):[])], fresh=Date.now()-Date.parse(mediaSnapshot?.updated||'')<3600000;
  const loc=state.location, stamp=Date.parse(state.snapshotTime||''), now=Date.now();
  const official=loc&&now-stamp<3600000?state.records.filter(e=>e.evidence_type==='official warning'&&Date.parse(e.expires)>now&&contains(e.geometry,loc)&&severityIndex[e.official_severity]):[];
  const max=official.length?Math.max(...official.map(e=>severityIndex[e.official_severity])):null;
  $('threatIndex').innerHTML='<h3>Area threat assessment · '+esc(loc?.name||'Select a location')+'</h3><div class="tiles"><div class="tile"><small>Verified warning severity index</small><div class="value amber">'+(max===null?'—':max+'/100')+'</div><small>Maximum active official warning severity</small></div><div class="tile"><small>Composite threat score</small><div class="value amber">—</div><small>Insufficient validated inputs</small></div></div><p class="muted">Severity index is ordinal, not probability. Media mentions trigger review only. No all-clear is inferred.</p>'+official.slice(0,5).map(row).join('');
  $('threatRows').replaceChildren();
  $('threatStatus').textContent=groups.length?groups.filter(g=>g.status==='Connected').length+'/'+groups.length+' categories connected · '+(fresh?'Current snapshot':'Stale snapshot')+' · '+(place||'Worldwide'):'Awaiting server-side media snapshot.';
- for(const g of groups){const matches=g.articles.filter(a=>!term||a.title.toLowerCase().includes(term));const d=document.createElement('details');d.className='feed';const s=document.createElement('summary');s.textContent=g.category+' · '+matches.length+' matching reports · '+(g.status!=='Connected'?'Unavailable':!fresh?'Stale / unassessed':matches.length?'Review required · severity unverified':'Unassessed');d.append(s);for(const a of matches.slice(0,8)){const p=document.createElement('p');const l=document.createElement('a');l.href=safeLink(a.url);l.target='_blank';l.rel='noopener noreferrer';l.textContent=a.title;p.append(l,document.createTextNode(' · '+a.publisher+' · Unverified media signal'));d.append(p)}$('threatRows').append(d)}
+ for(const g of groups){const regional=sa&&['Saudi Arabia','Gulf region'].includes(g.category);const matches=g.articles.filter(a=>regional||!term||a.title.toLowerCase().includes(term)||(sa&&/saudi arabia|riyadh/i.test(a.title)));const d=document.createElement('details');d.className='feed';const s=document.createElement('summary');s.textContent=g.category+' · '+matches.length+' matching reports · '+(g.status!=='Connected'?'Unavailable':!fresh?'Stale / unassessed':matches.length?'Review required · severity unverified':'Unassessed');d.append(s);for(const a of matches.slice(0,8)){const p=document.createElement('p');const l=document.createElement('a');l.href=safeLink(a.url);l.target='_blank';l.rel='noopener noreferrer';l.textContent=a.title;p.append(l,document.createTextNode(' · '+a.publisher+' · Unverified media signal'));d.append(p)}$('threatRows').append(d)}
 }
-async function loadThreats(){try{const r=await fetch('./data/media.json',{cache:'no-store'});if(!r.ok)throw Error('Snapshot HTTP '+r.status);mediaSnapshot=await r.json();renderThreats();assess()}catch(e){$('threatStatus').textContent='Media snapshot unavailable: '+e.message;}}
+async function loadThreats(){try{const r=await fetch('./data/media.json',{cache:'no-store'});if(!r.ok)throw Error('Snapshot HTTP '+r.status);mediaSnapshot=await r.json();try{const rr=await fetch('./data/regional-media.json',{cache:'no-store'});if(rr.ok)regionalSnapshot=await rr.json()}catch(e){console.warn(e)}renderThreats();assess()}catch(e){$('threatStatus').textContent='Media snapshot unavailable: '+e.message;}}
 $('threatCategory').hidden=true;$('threatRefresh').onclick=loadThreats;$('threatPlace').oninput=renderThreats;loadThreats();
 let airports=[],airportError='',infraSeq=0;
 function renderAviation(){
