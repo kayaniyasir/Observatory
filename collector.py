@@ -127,3 +127,41 @@ with ThreadPoolExecutor(max_workers=2) as pool:
 sources.extend(additional)
 (out / "intelligence.json").write_text(json.dumps({"sources":sources,"updated":server.utcnow(),"warning":"Periodic source observations, not verified local threat assessments."},ensure_ascii=False),encoding="utf-8")
 print("Additional feeds:",[(s["name"],s["status"],len(s["items"])) for s in additional])
+
+# UK FCDO official travel-document index. Public GOV.UK Search API, OGL v3.
+# Only names/links/update timestamps; no warning severity, incident count or inferred risk.
+import re
+def fcdo_index(data):
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        raise ValueError("Invalid GOV.UK search response")
+    seen = set()
+    rows = []
+    for item in data["results"]:
+        if not isinstance(item, dict):
+            continue
+        link = item.get("link", "")
+        title = item.get("title", "")
+        if (not isinstance(link, str) or not re.fullmatch(r"/foreign-travel-advice/[a-z0-9-]+", link)
+                or not isinstance(title, str) or not title.strip() or link in seen):
+            continue
+        seen.add(link)
+        stamp = item.get("public_timestamp")
+        if not isinstance(stamp, str):
+            stamp = None
+        rows.append({"title": title[:180], "url": "https://www.gov.uk" + link, "date": stamp})
+    if not rows:
+        raise ValueError("No valid travel-advice documents returned")
+    return rows
+
+fcdo_url = "https://www.gov.uk/api/search.json?" + urllib.parse.urlencode({
+    "filter_content_store_document_type": "travel_advice", "count": "500",
+    "fields": "title,link,public_timestamp", "order": "-public_timestamp"
+})
+travel = extra("UK FCDO Travel Advice", fcdo_url, fcdo_index)
+(out / "travel-advice.json").write_text(json.dumps({
+    "source": travel["name"], "status": travel["status"], "items": travel["items"],
+    "updated": travel["updated"], "error": travel["error"],
+    "notice": "Official travel guidance index, not incident data or risk severity. Contains public sector information licensed under the Open Government Licence v3.0.",
+    "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+}, ensure_ascii=False), encoding="utf-8")
+print("UK travel advice index:", travel["status"], len(travel["items"]))
