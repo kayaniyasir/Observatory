@@ -1,6 +1,6 @@
 {
   "notice": "Candidate registry; configured does not guarantee successful connectivity or licensing. Source descriptions must not be interpreted as threat validation.",
-  "updated": "2026-12-12",
+  "updated": "2026-12-24",
   "schema": [
     "name",
     "url",
@@ -286,9 +286,9 @@
       "url": "https://www.gov.uk/foreign-travel-advice",
       "category": "Travel",
       "coverage": "global",
-      "interface": "web",
-      "integration_status": "candidate",
-      "notes": "official notices"
+      "interface": "GOV.UK Search API JSON",
+      "integration_status": "configured",
+      "notes": "Scheduled public document index in Official travel advice; OGL v3 attribution. Document metadata only, not incident counts or advisory severity. Verify connection and current advice at source."
     },
     {
       "name": "OpenSky Network",
