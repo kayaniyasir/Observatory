@@ -74,6 +74,28 @@ except Exception as exc:
 # Collect media discovery metadata server-side, avoiding browser CORS.
 import urllib.parse
 import time
+import urllib.error
+gdelt_limited = False
+
+def gdelt_articles(query, maxrecords, timespan):
+    global gdelt_limited
+    if gdelt_limited:
+        raise RuntimeError("GDELT quota reached; remaining queries deferred to next scheduled collection")
+    try:
+        params = urllib.parse.urlencode({"query":query,"mode":"ArtList","format":"json","maxrecords":maxrecords,"timespan":timespan,"sort":"DateDesc"})
+        raw = server.download("https://api.gdeltproject.org/api/v2/doc/doc?"+params)
+        data = json.loads(raw)
+        if not isinstance(data, dict) or not isinstance(data.get("articles"), list):
+            raise ValueError("Invalid GDELT article response")
+        return [{"url":a["url"],"publisher":a.get("domain",""),"seen":a.get("seendate",""),"title":a.get("title","")} for a in data["articles"] if isinstance(a,dict) and a.get("url")]
+    except urllib.error.HTTPError as exc:
+        if exc.code == 429:
+            gdelt_limited = True
+        raise
+    finally:
+        if not gdelt_limited:
+            time.sleep(12)
+
 groups = {
 "Conflict & security": '"armed conflict" OR "security warning" OR "military escalation"',
 "Civil unrest & borders": '"civil unrest" OR "border closure" OR "state of emergency"',
@@ -86,33 +108,32 @@ groups = {
 "Economic & diplomatic": '"economic sanctions" OR "diplomatic crisis" OR "trade disruption"',
 "Industrial & humanitarian": '"industrial explosion" OR "humanitarian crisis" OR "mass evacuation"'
 }
-media = []
-for category, query in groups.items():
-    try:
-        params = urllib.parse.urlencode({"query":"("+query+")","mode":"ArtList","format":"json","maxrecords":25,"timespan":"24h","sort":"DateDesc"})
-        data = json.loads(server.download("https://api.gdeltproject.org/api/v2/doc/doc?"+params))
-        articles = [{"url":a["url"],"publisher":a.get("domain",""),"seen":a.get("seendate",""),"title":a.get("title","")} for a in data.get("articles",[]) if a.get("url")]
-        media.append({"category":category,"status":"Connected","articles":articles})
-    except Exception as exc:
-        media.append({"category":category,"status":"Unavailable","articles":[],"error":str(exc)[:120]})
-    time.sleep(6)
-(out / "media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":media},ensure_ascii=False),encoding="utf-8")
-print("Media discovery:",[(g["category"],g["status"],len(g["articles"])) for g in media])
-
-# Dedicated Saudi/Gulf regional discovery, separate from worldwide samples.
+# Prioritize local Saudi/Gulf context. Rotate the global category order so
+# a capped provider does not permanently disadvantage the same categories.
 regional = []
 for region, query in [
     ("Saudi Arabia", '("Saudi Arabia" OR Riyadh OR Jeddah OR Dammam)'),
     ("Gulf region", '("Persian Gulf" OR "Arabian Gulf" OR "Gulf states")')
 ]:
     try:
-        params = urllib.parse.urlencode({"query":query+" (warning OR disruption OR threat OR outage OR closure OR emergency OR attack OR flooding)","mode":"ArtList","format":"json","maxrecords":75,"timespan":"72h","sort":"DateDesc"})
-        data = json.loads(server.download("https://api.gdeltproject.org/api/v2/doc/doc?"+params))
-        regional.append({"category":region,"status":"Connected","articles":[{"url":a["url"],"publisher":a.get("domain",""),"seen":a.get("seendate",""),"title":a.get("title","")} for a in data.get("articles",[]) if a.get("url")]})
+        articles = gdelt_articles(query+" (warning OR disruption OR threat OR outage OR closure OR emergency OR attack OR flooding)",75,"72h")
+        regional.append({"category":region,"status":"Connected","articles":articles})
     except Exception as exc:
-        regional.append({"category":region,"status":"Unavailable","articles":[],"error":str(exc)[:120]})
-    time.sleep(6)
+        regional.append({"category":region,"status":"Unavailable","articles":[],"error":str(exc)[:160]})
 (out / "regional-media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":regional},ensure_ascii=False),encoding="utf-8")
+media = []
+ordered = list(groups.items())
+offset = int(time.time() // 900) % len(ordered)
+for category, query in ordered[offset:] + ordered[:offset]:
+    try:
+        articles = gdelt_articles("("+query+")",25,"24h")
+        media.append({"category":category,"status":"Connected","articles":articles})
+    except Exception as exc:
+        media.append({"category":category,"status":"Unavailable","articles":[],"error":str(exc)[:160]})
+media.sort(key=lambda x:list(groups).index(x["category"]))
+(out / "media.json").write_text(json.dumps({"updated":server.utcnow(),"groups":media},ensure_ascii=False),encoding="utf-8")
+print("Media discovery:",[(g["category"],g["status"],len(g["articles"]),g.get("error","")) for g in media])
+print("Regional discovery:",[(g["category"],g["status"],len(g["articles"]),g.get("error","")) for g in regional])
 
 # Additional keyless public reference feeds; observations do not establish local risk.
 def awc_metar(data):
@@ -165,3 +186,79 @@ travel = extra("UK FCDO Travel Advice", fcdo_url, fcdo_index)
     "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 }, ensure_ascii=False), encoding="utf-8")
 print("UK travel advice index:", travel["status"], len(travel["items"]))
+
+# Rolling source-availability history. No article text, user data, location searches,
+# event payloads or inferred risk scores are retained in this aggregate archive.
+from datetime import timedelta
+ARCHIVE_URL = "https://kayaniyasir.github.io/Observatory/data/collection-history.json"
+ARCHIVE_PATH = out / "collection-history.json"
+RETENTION_DAYS = 7
+MAX_SNAPSHOTS = 700
+
+def history_time(value):
+    try:
+        t = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return t.astimezone(timezone.utc) if t.tzinfo else None
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+def summary_item(name, status, records):
+    s = status if status in ("Connected", "Unavailable", "Link only") else "Unavailable"
+    return {"name": str(name)[:100], "status": s,
+            "count": records if s == "Connected" and type(records) is int and 0 <= records <= 1000000 else None}
+
+def normal_history_snapshot(obj, now):
+    if not isinstance(obj, dict):
+        return None
+    t = history_time(obj.get("collected_at"))
+    if not t or not now-timedelta(days=RETENTION_DAYS) <= t <= now+timedelta(minutes=5):
+        return None
+    clean = {"collected_at": t.isoformat()}
+    for key in ("feeds", "media", "regional", "guidance"):
+        entries = obj.get(key)
+        if not isinstance(entries, list) or len(entries) > 100:
+            return None
+        seen = set()
+        clean[key] = []
+        for r in entries:
+            if not isinstance(r, dict) or not isinstance(r.get("name"), str) or r["name"] in seen:
+                continue
+            seen.add(r["name"])
+            clean[key].append(summary_item(r["name"], r.get("status"), r.get("count")))
+    return clean
+
+def merge_history(previous, current, now):
+    rows = {}
+    for x in previous[-MAX_SNAPSHOTS:] + [current]:
+        clean = normal_history_snapshot(x, now)
+        if clean:
+            rows[clean["collected_at"]] = clean
+    return sorted(rows.values(), key=lambda x:x["collected_at"])[-MAX_SNAPSHOTS:]
+
+history_now = datetime.now(timezone.utc)
+current_history = {
+    "collected_at": history_now.isoformat(),
+    "feeds": [summary_item(s["name"], s["status"], len(s["items"])) for s in sources],
+    "media": [summary_item(s["category"], s["status"], len(s["articles"])) for s in media],
+    "regional": [summary_item(s["category"], s["status"], len(s["articles"])) for s in regional],
+    "guidance": [summary_item(travel["name"], travel["status"], len(travel["items"]))]
+}
+previous_history = []
+history_continuity = "New archive"
+try:
+    archived = json.loads(server.download(ARCHIVE_URL))
+    if not isinstance(archived, dict) or archived.get("version") != 1 or not isinstance(archived.get("snapshots"), list):
+        raise ValueError("Unexpected archive schema")
+    previous_history = archived["snapshots"]
+    history_continuity = "Previous archive loaded"
+except Exception as exc:
+    if getattr(exc, "code", None) != 404:
+        history_continuity = "Previous archive unavailable; continuity not established"
+    print("Collection archive: previous archive not loaded", str(exc)[:120])
+history = merge_history(previous_history, current_history, history_now)
+ARCHIVE_PATH.write_text(json.dumps({
+    "version": 1, "updated": history_now.isoformat(), "retention_days": RETENTION_DAYS,
+    "continuity": history_continuity, "snapshots": history,
+    "notice": "Collection snapshots, not incident history. Records can repeat across snapshots; do not sum as distinct events. Null count = unavailable, not zero."
+}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print("Collection history snapshots:", len(history), history_continuity)
